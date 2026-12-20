@@ -1,0 +1,30 @@
+# === 閉環工作區（只保留資料夾結構，絕不推送實際任務與客戶圖檔）===
+queue/*
+!queue/.gitkeep
+inbox/*
+!inbox/.gitkeep
+done/*
+!done/.gitkeep
+
+# === 機密與環境變數 ===
+.env
+.env.*
+*.key
+*.pem
+secrets/
+
+# === Python 暫存檔 ===
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# === Windows / macOS / 編輯器雜檔 ===
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.log
+*.tmp
