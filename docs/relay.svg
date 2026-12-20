@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="650" viewBox="0 0 640 520" role="img" aria-labelledby="title desc">
+  <title id="title">同一編號，每次送審換新版本</title>
+  <desc id="desc">本機備妥任務和圖片，產生版本。人把版本和檔案交給獨立審核者，再把帶有版本的回覆存回本機。檢查通過後人工確認歸檔，缺件或舊版暫停，退件則回到起點修訂。</desc>
+  <style>
+    text {font-family:"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif;fill:#172f46;font-size:20px}
+    .h {font-weight:700;font-size:23px}
+    .small {font-size:17px;font-weight:600}
+    .code {font-family:Consolas,monospace;font-size:19px}
+    .local {fill:#1250a6}
+    .human {fill:#6641a1}
+    .loop {fill:#924109}
+    .white {fill:#fff}
+    .edge {fill:none;stroke:#516a84;stroke-width:3;stroke-linejoin:round}
+  </style>
+  <rect width="640" height="520" rx="18" fill="#f5f8fc"/>
+  <rect x="18" y="16" width="274" height="38" rx="10" fill="#153f78"/>
+  <rect x="326" y="16" width="296" height="38" rx="10" fill="#573488"/>
+  <g text-anchor="middle">
+    <text x="155" y="42" class="white">本機工作區</text>
+    <text x="474" y="42" class="white">人工轉交・獨立審核</text>
+  </g>
+  <g stroke-width="1.5">
+    <rect x="18" y="71" width="274" height="118" rx="12" stroke="#a2bee4" fill="#e6efff"/>
+    <rect x="326" y="71" width="296" height="118" rx="12" stroke="#c6b1ed" fill="#f0eaff"/>
+    <rect x="326" y="225" width="296" height="118" rx="12" stroke="#c6b1ed" fill="#f0eaff"/>
+    <rect x="18" y="225" width="274" height="118" rx="12" stroke="#a2bee4" fill="#e6efff"/>
+  </g>
+  <text x="36" y="105" class="h local">01　產生送審版本</text>
+  <text x="36" y="139">清單和圖片放入 queue/</text>
+  <text x="36" y="170" class="code local">--prepare 001</text>
+  <text x="344" y="105" class="h human">02　交給另一個 AI</text>
+  <text x="344" y="139">貼版本與盲驗口令</text>
+  <text x="344" y="170">只附這一輪的清單和圖片</text>
+  <text x="344" y="259" class="h human">03　存回原始判定</text>
+  <text x="344" y="292">第一行保留送審版本</text>
+  <text x="344" y="323" class="code human">inbox/001_reply.md</text>
+  <text x="36" y="259" class="h local">04　本機比對</text>
+  <text x="36" y="292">編號、最新一輪、檔案</text>
+  <text x="36" y="323">檢查漏回與判定矛盾</text>
+  <path class="edge" d="M292 130H318m-8-7 8 7-8 7 M474 189V217m-7-8 7 8 7-8 M326 284H300m8-7-8 7 8 7 M155 343V365H523V386m-7-8 7 8 7-8 M320 365V386m-7-8 7 8 7-8 M155 365H117V386m-7-8 7 8 7-8"/>
+  <g text-anchor="middle">
+    <rect x="18" y="394" width="198" height="82" rx="12" fill="#d6f4eb"/>
+    <text x="117" y="426" class="h" style="fill:#07614e">通過</text>
+    <text x="117" y="458">人核對後歸檔</text>
+    <rect x="221" y="394" width="198" height="82" rx="12" fill="#e3e9f2"/>
+    <text x="320" y="426" class="h">缺件或舊版</text>
+    <text x="320" y="458">暫停，核對原件</text>
+    <rect x="424" y="394" width="198" height="82" rx="12" fill="#ffead4"/>
+    <text x="523" y="426" class="h loop">需修訂</text>
+    <text x="523" y="458">修正後回到 01</text>
+    <text x="320" y="505" class="small loop">每次重送都換版，任務編號可以沿用</text>
+  </g>
+</svg>

@@ -12,13 +12,17 @@ Human-Relay Closed-Loop 本地檢查與雙邊對帳腳本
 
 使用方式：
 - 初始化資料夾：python check_closed_loop.py --init
+- 每次送審前：python check_closed_loop.py --prepare 001
 - 執行日常檢查：python check_closed_loop.py
 """
 
 import argparse
+import hashlib
+import json
 import os
 import re
 import sys
+import uuid
 from collections import defaultdict
 from pathlib import Path
 
@@ -67,13 +71,97 @@ SECTION_HEADER = re.compile(
 )
 
 
-def check_reply_file(reply_path: Path):
+def package_issues(pkg_id, files):
+    issues = []
+    if len(files) > MAX_FILES_PER_PACKAGE:
+        issues.append(f"超量！共 {len(files)} 檔（上限 {MAX_FILES_PER_PACKAGE} 檔，請拆成 {pkg_id}a / {pkg_id}b）")
+    task = next((p for p in files if p.name == f"{pkg_id}_task.md"), None)
+    if task is None:
+        issues.append(f"缺少主任務檔 {pkg_id}_task.md")
+    elif DRIVE_LINK_PATTERN.search(task.read_text(encoding="utf-8", errors="replace")):
+        issues.append("偵測到 Google 雲端硬碟連結，請改用本機附件")
+    return issues
+
+
+def package_digest(files):
+    """以檔名、內容建立可重算的指紋，不依賴檔案時間或所在目錄。"""
+    manifest = []
+    for path in sorted(files, key=lambda p: p.name):
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
+        manifest.append([path.name, digest.hexdigest()])
+    return hashlib.sha256(json.dumps(manifest, separators=(",", ":")).encode()).hexdigest()
+
+
+def latest_attempt(history, pkg_id):
+    """只承認最後一輪。歷史若損毀，不回退到先前的通過紀錄。"""
+    if history.is_symlink():
+        raise ValueError("送審紀錄不可使用符號連結")
+    if not history.exists():
+        return None
+    current = None
+    seen = set()
+    with history.open(encoding="utf-8") as stream:
+        for number, line in enumerate(stream, 1):
+            entry = json.loads(line)
+            if (not isinstance(entry, dict) or type(entry.get("round")) is not int
+                    or entry["round"] != number or entry.get("id") != pkg_id
+                    or not isinstance(entry.get("attempt"), str)
+                    or not re.fullmatch("[0-9a-f]{32}", entry["attempt"])
+                    or not isinstance(entry.get("sha256"), str)
+                    or not re.fullmatch("[0-9a-f]{64}", entry["sha256"])
+                    or entry["attempt"] in seen or line != json.dumps(entry) + "\n"):
+                raise ValueError("送審歷史欄位或順序有誤")
+            seen.add(entry["attempt"])
+            current = entry
+    if current is None:
+        raise ValueError("送審紀錄是空檔")
+    return current
+
+
+def version_line(entry):
+    return f"送審版本：{entry['id']}/{entry['attempt']}"
+
+
+def prepare(base_dir, pkg_id):
+    if not re.fullmatch(r"[0-9]+[a-zA-Z]?", pkg_id):
+        raise ValueError("請指定任務編號，例如 001 或 001a")
+    queue = base_dir / "queue"
+    if not queue.is_dir() or not (base_dir / "inbox").is_dir():
+        raise ValueError("請先執行 python check_closed_loop.py --init")
+    packages, invalid = scan_queue(queue)
+    files = packages.get(pkg_id, [])
+    issues = package_issues(pkg_id, files)
+    if invalid:
+        issues.append("queue/ 內有異常項目，請先執行一般檢查")
+    if issues:
+        raise ValueError("；".join(issues))
+    history = queue / f".relay-{pkg_id}.jsonl"
+    last = latest_attempt(history, pkg_id)
+    entry = dict(id=pkg_id, round=last["round"] + 1 if last else 1,
+                 attempt=uuid.uuid4().hex, sha256=package_digest(files))
+    with history.open("a", encoding="utf-8", newline="\n") as stream:
+        stream.write(json.dumps(entry) + "\n")
+    print(f"[第 {entry['round']} 輪] 請連同任務與附件送出下一行，要求審核者原樣放在回覆第一行。")
+    print(version_line(entry))
+    return 0
+
+
+def check_reply_file(reply_path: Path, attempt):
     """只取結論欄的唯一判定，同時確認三欄各有內容。"""
     text = reply_path.read_text(encoding="utf-8-sig", errors="replace")
     sections = {}
     current = None
     errors = []
-    for line in text.splitlines():
+    lines = text.splitlines()
+    if not lines or not attempt or lines[0].strip() != version_line(attempt):
+        errors.append("送審版本缺失或不符，請核對本輪原始回覆，不可沿用舊判")
+    if any(re.search(r"送審版本\s*[：:]", line.replace("**", ""))
+           for line in lines[1:]):
+        errors.append("回覆含重複的送審版本")
+    for line in lines:
         line = line.replace("**", "").strip()
         header = SECTION_HEADER.match(line)
         if header:
@@ -148,26 +236,20 @@ def run_check(base_dir: Path) -> int:
 
     for pkg_id, files in sorted(packages.items()):
         file_count = len(files)
-        issues = []
-
-        # 檢查 A：單包檔案數量 <= 10
-        if file_count > MAX_FILES_PER_PACKAGE:
-            issues.append(f"超量！共 {file_count} 檔（上限 {MAX_FILES_PER_PACKAGE} 檔，請拆成 {pkg_id}a / {pkg_id}b）")
-
-        # 檢查 B：是否有對應 task.md 與是否誤含雲端硬碟連結
-        task_md = queue_dir / f"{pkg_id}_task.md"
-        if not task_md.is_file() or task_md.is_symlink() or task_md not in files:
-            issues.append(f"缺少主任務檔 {pkg_id}_task.md")
-        else:
-            content = task_md.read_text(encoding="utf-8", errors="replace")
-            if DRIVE_LINK_PATTERN.search(content):
-                issues.append("偵測到 Google 雲端硬碟連結，請改用本機附件")
-
-        # 檢查 C：雙邊對帳（inbox/ 是否有對應 reply.md 且欄位齊全）
+        issues = package_issues(pkg_id, files)
         reply_md = inbox_dir / f"{pkg_id}_reply.md"
+        attempt = None
+        try:
+            attempt = latest_attempt(queue_dir / f".relay-{pkg_id}.jsonl", pkg_id)
+            if attempt and attempt["sha256"] != package_digest(files):
+                issues.append(f"任務或附件已變更，請重新執行 --prepare {pkg_id} 並重審")
+            elif not attempt and reply_md.is_file():
+                issues.append(f"缺少送審紀錄，請執行 --prepare {pkg_id} 並重審")
+        except (OSError, ValueError):
+            issues.append("送審紀錄或原檔無法核實，請保留現況並查驗原件")
         verdict = None
         if reply_md.is_file() and not reply_md.is_symlink():
-            errors, verdict = check_reply_file(reply_md)
+            errors, verdict = check_reply_file(reply_md, attempt)
             issues.extend(errors)
         if issues or verdict is None:
             reason = "請修正下列問題" if issues else "待人工投遞或尚未存回 inbox/"
@@ -184,7 +266,8 @@ def run_check(base_dir: Path) -> int:
         flag = "FAIL" if issues else "OK"
         if issues:
             has_error = True
-        print(f"  [{pkg_id}] 檔案數：{file_count:2d}/{MAX_FILES_PER_PACKAGE} | 防呆：{flag} | 狀態：{status}")
+        stage = f"第 {attempt['round']} 輪" if attempt else "無有效送審紀錄"
+        print(f"  [{pkg_id}] {stage} | 檔案數：{file_count:2d}/{MAX_FILES_PER_PACKAGE} | 防呆：{flag} | 狀態：{status}")
         for iss in issues:
             print(f"       - {iss}")
 
@@ -206,7 +289,9 @@ def main():
         else:
             sys.stdout.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description="Human-Relay 閉環檢查與雙邊對帳腳本")
-    parser.add_argument("--init", action="store_true", help="建立標準資料夾（queue, inbox, done, prompts, rules）")
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--init", action="store_true", help="建立標準資料夾（queue, inbox, done, prompts, rules）")
+    actions.add_argument("--prepare", metavar="ID", help="為指定任務建立新一輪送審版本，即使內容相同也換版")
     parser.add_argument("--dir", type=str, default=".", help="指定專案根目錄（預設為目前資料夾）")
     args = parser.parse_args()
 
@@ -215,8 +300,11 @@ def main():
         init_folders(base_dir)
         return
 
-    exit_code = run_check(base_dir)
-    sys.exit(exit_code)
+    try:
+        sys.exit(prepare(base_dir, args.prepare) if args.prepare is not None else run_check(base_dir))
+    except (OSError, ValueError) as exc:
+        print(f"[未閉環] {exc}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
