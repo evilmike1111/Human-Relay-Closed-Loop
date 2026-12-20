@@ -6,7 +6,7 @@
 請照這份指南帶我做。
 ```
 
-打開指南，按下載圖示，把文字檔附到對話裡。如果不能附檔，就[開啟純文字](https://raw.githubusercontent.com/evilmike1111/Human-Relay-Closed-Loop/main/START-HERE.txt)，複製全文和上面這句話一起貼上。
+打開指南後，電腦按下載圖示，手機按「Code」同一列最右邊的「⋯」再選「Download」。如果不能附檔，就[開啟純文字](https://raw.githubusercontent.com/evilmike1111/Human-Relay-Closed-Loop/main/START-HERE.txt)，複製全文和上面這句話一起貼上。
 
 ## 先說說你想檢查什麼
 
