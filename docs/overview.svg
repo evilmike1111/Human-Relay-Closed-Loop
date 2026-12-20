@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="880" viewBox="0 0 600 660" role="img" aria-labelledby="title desc">
-  <title id="title">一個專案，兩種循環</title>
-  <desc id="desc">左側綠線表示每次收工保存進度，下次再接回待審核區。右側橘線表示需要修改的題目回到原題再審。你把 AI 整理的補充交給另一個 AI，貼回回覆，逐題確認。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="968" viewBox="0 0 600 726" role="img" aria-labelledby="title desc">
+  <title id="title">同一份進度，兩種做法</title>
+  <desc id="desc">只用 Gemini 可以整理和檢查草稿。接上本機後，Gemini 開單，本機改程式、跑測試，你貼回結果。兩端發現的新題都回待審核區。原題沒過就重審，通過由你確認。</desc>
   <style>
     text {font-family:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;fill:#183935;font-size:21px}
     .big {font-weight:700;font-size:25px}
@@ -11,7 +11,7 @@
     .line {fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke:#59726d}
     .ink {fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
   </style>
-  <rect width="600" height="660" rx="20" fill="#f8f7f1"/>
+  <rect width="600" height="726" rx="20" fill="#f8f7f1"/>
   <!-- 上次的進度和新問題共用同一份清單 -->
   <g text-anchor="middle">
     <rect x="75" y="23" width="211" height="55" rx="27.5" fill="#d8ece6"/>
@@ -28,18 +28,25 @@
     <text x="315" y="159" class="big light">待審核區</text>
     <text x="300" y="191" class="light">先選一題做，其他題保留進度</text>
   </g>
-  <!-- 每次只送出當前議題 -->
-  <path class="line" d="M300 211v17m-6-7 6 7 6-7"/>
-  <rect x="75" y="235" width="450" height="159" rx="14" fill="#fff" stroke="#d6dfda" stroke-width="1.5"/>
-  <g class="ink" color="#176e60">
-    <path d="M104 254h22v16h-12l-6 5v-5h-4zM110 261h10"/>
-    <path d="m103 313 23-10-7 22-5-9-11-3zm11 3 12-13"/>
-    <path d="M126 369v-3q0-9-10-9h-11m7-7-7 7 7 7"/>
+  <path class="line" d="M300 211v14H183v14m-6-7 6 7 6-7M300 225H417v14m-6-7 6 7 6-7"/>
+  <rect x="75" y="245" width="216" height="125" rx="14" fill="#fff" stroke="#cbdcd6"/>
+  <rect x="309" y="245" width="216" height="125" rx="14" fill="#e4edf7" stroke="#c1d2e4"/>
+  <g text-anchor="middle">
+    <text x="183" y="277" class="key green">只用 Gemini</text>
+    <text x="183" y="314">整理需求、寫草稿</text>
+    <text x="183" y="346">開新對話複核</text>
+    <text x="417" y="277" class="key" style="fill:#224c78">Gemini ＋ 本機</text>
+    <text x="417" y="314">Gemini 開任務單</text>
+    <text x="417" y="346">本機改程式、測試</text>
   </g>
-  <text x="148" y="271" class="key">AI 問清楚，寫好「議題補充」</text>
-  <text x="148" y="322">你把這一題交給另一個 AI</text>
-  <text x="148" y="373">你貼回結果，AI 核對題號和次數</text>
-  <path class="line" d="M300 394v17M183 433v-13q0-9 9-9h216q9 0 9 9v13M177 426l6 7 6-7m222 0 6 7 6-7"/>
+  <path class="line" d="M183 370v19m-6-7 6 7 6-7M417 370v19m-6-7 6 7 6-7"/>
+  <rect x="75" y="395" width="450" height="83" rx="14" fill="#fff" stroke="#cbdcd6"/>
+  <g text-anchor="middle">
+    <text x="300" y="428" class="key">貼回結果，Gemini 核對題號和次數</text>
+    <text x="300" y="460">兩邊發現的新問題都加回待審核區</text>
+  </g>
+  <path class="line" d="M183 478v21m-6-7 6 7 6-7M417 478v21m-6-7 6 7 6-7"/>
+  <g transform="translate(0 66)">
   <!-- 單題結案或回到原題 -->
   <rect x="75" y="439" width="216" height="95" rx="14" fill="#d8ece6"/>
   <rect x="309" y="439" width="216" height="95" rx="14" fill="#fce6d1"/>
@@ -49,15 +56,16 @@
     <text x="417" y="476" class="key amber">缺資料或要改</text>
     <text x="417" y="511">補好後再送一次</text>
   </g>
-  <path class="line" style="stroke:#b45a22" d="M525 486h17q20 0 20-20V181q0-20-20-20h-11m8-7-8 7 8 7"/>
+  <path class="line" style="stroke:#b45a22" d="M525 486h17q20 0 20-20V115q0-20-20-20h-11m8-7-8 7 8 7"/>
   <rect x="542" y="246" width="40" height="138" rx="19" fill="#f8f7f1"/>
   <text class="key amber" text-anchor="middle" x="562" y="281"><tspan>原</tspan><tspan x="562" dy="26">題</tspan><tspan x="562" dy="26">重</tspan><tspan x="562" dy="26">審</tspan></text>
   <!-- 收工與下次接續不要求所有題目都完成 -->
   <path d="M75 555H525" stroke="#b5c4bd" stroke-width="1.5" stroke-dasharray="5 5"/>
   <text x="300" y="593" text-anchor="middle" class="big green">隨時都能先收工</text>
   <text x="300" y="628" text-anchor="middle">存下「專案進度」，下次連同指南貼回來</text>
-  <path class="line" style="stroke:#1c7a69" d="M75 486H38M79 618H58q-20 0-20-20V71q0-20 20-20h11m-8-7 8 7-8 7"/>
+  <path class="line" style="stroke:#1c7a69" d="M75 486H38M79 618H58q-20 0-20-20V5q0-20 20-20h11m-8-7 8 7-8 7"/>
   <circle cx="38" cy="486" r="5" fill="#1c7a69"/>
   <rect x="18" y="246" width="40" height="138" rx="19" fill="#f8f7f1"/>
   <text class="key green" text-anchor="middle" x="38" y="281"><tspan>下</tspan><tspan x="38" dy="26">次</tspan><tspan x="38" dy="26">接</tspan><tspan x="38" dy="26">續</tspan></text>
+  </g>
 </svg>
