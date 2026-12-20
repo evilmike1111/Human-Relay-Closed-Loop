@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="880" viewBox="0 0 600 660" role="img" aria-labelledby="title desc">
+  <title id="title">一個專案，兩種循環</title>
+  <desc id="desc">左側綠線表示每次收工保存進度，下次再接回待審核區。右側橘線表示需要修改的題目回到原題再審。你把 AI 整理的補充交給另一個 AI，貼回回覆，逐題確認。</desc>
+  <style>
+    text {font-family:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;fill:#183935;font-size:21px}
+    .big {font-weight:700;font-size:25px}
+    .key {font-size:22px;font-weight:700}
+    .light {fill:#fffdf6}
+    .green {fill:#116457}
+    .amber {fill:#93400e}
+    .line {fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke:#59726d}
+    .ink {fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+  </style>
+  <rect width="600" height="660" rx="20" fill="#f8f7f1"/>
+  <!-- 上次的進度和新問題共用同一份清單 -->
+  <g text-anchor="middle">
+    <rect x="75" y="23" width="211" height="55" rx="27.5" fill="#d8ece6"/>
+    <rect x="314" y="23" width="211" height="55" rx="27.5" fill="#eceae0"/>
+    <text x="194" y="58" class="key green">上次的進度</text>
+    <text x="435" y="58" class="key">今天的新題</text>
+  </g>
+  <path class="ink" color="#116457" transform="translate(-7 0)" d="M117 39h11l6 6v17h-17zM128 39v7h6m-13 5h9m-9 5h6"/>
+  <path class="ink" color="#183935" d="M357 41v18m-9-9h18"/>
+  <path class="line" d="M180 78v27m-6-7 6 7 6-7M420 78v27m-6-7 6 7 6-7"/>
+  <rect x="75" y="111" width="450" height="100" rx="14" fill="#14584f"/>
+  <path class="ink" color="#a5e9d0" d="M223 140h-11l-5 12v9h26v-9l-5-12h-5m-16 12h8l2 4h6l2-4h8"/>
+  <g text-anchor="middle">
+    <text x="315" y="159" class="big light">待審核區</text>
+    <text x="300" y="191" class="light">先選一題做，其他題保留進度</text>
+  </g>
+  <!-- 每次只送出當前議題 -->
+  <path class="line" d="M300 211v17m-6-7 6 7 6-7"/>
+  <rect x="75" y="235" width="450" height="159" rx="14" fill="#fff" stroke="#d6dfda" stroke-width="1.5"/>
+  <g class="ink" color="#176e60">
+    <path d="M104 254h22v16h-12l-6 5v-5h-4zM110 261h10"/>
+    <path d="m103 313 23-10-7 22-5-9-11-3zm11 3 12-13"/>
+    <path d="M126 369v-3q0-9-10-9h-11m7-7-7 7 7 7"/>
+  </g>
+  <text x="148" y="271" class="key">AI 問清楚，寫好「議題補充」</text>
+  <text x="148" y="322">你把這一題交給另一個 AI</text>
+  <text x="148" y="373">你貼回結果，AI 核對題號和次數</text>
+  <path class="line" d="M300 394v17M183 433v-13q0-9 9-9h216q9 0 9 9v13M177 426l6 7 6-7m222 0 6 7 6-7"/>
+  <!-- 單題結案或回到原題 -->
+  <rect x="75" y="439" width="216" height="95" rx="14" fill="#d8ece6"/>
+  <rect x="309" y="439" width="216" height="95" rx="14" fill="#fce6d1"/>
+  <g text-anchor="middle">
+    <text x="183" y="476" class="key green">你確認沒問題</text>
+    <text x="183" y="511">結案，選下一題</text>
+    <text x="417" y="476" class="key amber">缺資料或要改</text>
+    <text x="417" y="511">補好後再送一次</text>
+  </g>
+  <path class="line" style="stroke:#b45a22" d="M525 486h17q20 0 20-20V181q0-20-20-20h-11m8-7-8 7 8 7"/>
+  <rect x="542" y="246" width="40" height="138" rx="19" fill="#f8f7f1"/>
+  <text class="key amber" text-anchor="middle" x="562" y="281"><tspan>原</tspan><tspan x="562" dy="26">題</tspan><tspan x="562" dy="26">重</tspan><tspan x="562" dy="26">審</tspan></text>
+  <!-- 收工與下次接續不要求所有題目都完成 -->
+  <path d="M75 555H525" stroke="#b5c4bd" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <text x="300" y="593" text-anchor="middle" class="big green">隨時都能先收工</text>
+  <text x="300" y="628" text-anchor="middle">存下「專案進度」，下次連同指南貼回來</text>
+  <path class="line" style="stroke:#1c7a69" d="M75 486H38M79 618H58q-20 0-20-20V71q0-20 20-20h11m-8-7 8 7-8 7"/>
+  <circle cx="38" cy="486" r="5" fill="#1c7a69"/>
+  <rect x="18" y="246" width="40" height="138" rx="19" fill="#f8f7f1"/>
+  <text class="key green" text-anchor="middle" x="38" y="281"><tspan>下</tspan><tspan x="38" dy="26">次</tspan><tspan x="38" dy="26">接</tspan><tspan x="38" dy="26">續</tspan></text>
+</svg>
